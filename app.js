@@ -25,18 +25,7 @@
   const gift2AcceptBtn = document.getElementById('gift2-accept-btn');
   const gift2LaterBtn = document.getElementById('gift2-later-btn');
   const tree2GiftHotspot = document.getElementById('tree2-gift-hotspot');
-  const secretGiftModal = document.getElementById('secret-gift-modal');
-  const secretGiftBackdrop = document.getElementById('secret-gift-backdrop');
-  const closeSecretGiftBtn = document.getElementById('close-secret-gift-btn');
-  const giftModalName = document.getElementById('gift-modal-name');
-  const giftListView = document.getElementById('gift-list-view');
-  const giftOptionsGrid = document.getElementById('gift-options-grid');
-  const giftResultView = document.getElementById('gift-result-view');
-  const giftResIcon = document.getElementById('gift-res-icon');
-  const giftResName = document.getElementById('gift-res-name');
-  const giftResMessage = document.getElementById('gift-res-message');
-  const giftBackBtn = document.getElementById('gift-back-btn');
-  const giftDoneBtn = document.getElementById('gift-done-btn');
+  const tree2PhotosLayer = document.getElementById('tree2-photos-layer');
 
   // Chooser UI
   const chooserOverlay = document.getElementById('chooser-overlay');
@@ -62,16 +51,274 @@
   const pgTo = document.getElementById('pg-to');
   const pgRecipient = document.getElementById('pg-recipient');
 
-  // Audio Elements
-  const bgm1 = document.getElementById('bgm');
-  const bgm2 = document.getElementById('bgm2');
+  // ============================================================================
+  // WEB AUDIO ENGINE — "LAST CHRISTMAS" (D Major, 108 BPM, Lush Music-Box & Pad)
+  // ============================================================================
+  function createLastChristmasPlayer() {
+    const BPM = 108;
+    const BEAT = 60 / BPM;
+    const NOTE = {
+      A1: 55.0, B1: 61.74, D2: 73.42, E2: 82.41,
+      A2: 110.0, B2: 123.47, D3: 146.83, E3: 164.81, Fs3: 185.0, G3: 196.0, A3: 220.0, B3: 246.94,
+      Cs4: 277.18, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.0, A4: 440.0, B4: 493.88,
+      Cs5: 554.37, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.0,
+    };
 
-  bgm2.addEventListener('timeupdate', () => {
-    if (bgm2.currentTime >= 19.45) {
-      bgm2.currentTime = 0;
-      bgm2.play().catch(() => {});
+    // 4-chord iconic progression (each 8 beats = 2 bars)
+    const CHORDS = [
+      { beat: 0, bass: NOTE.D2, notes: [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.D4] },
+      { beat: 8, bass: NOTE.B1, notes: [NOTE.B2, NOTE.Fs3, NOTE.B3, NOTE.D4] },
+      { beat: 16, bass: NOTE.E2, notes: [NOTE.E3, NOTE.B3, NOTE.D4, NOTE.G4] },
+      { beat: 24, bass: NOTE.A1, notes: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.Cs4] },
+      { beat: 32, bass: NOTE.D2, notes: [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.D4] },
+      { beat: 40, bass: NOTE.B1, notes: [NOTE.B2, NOTE.Fs3, NOTE.B3, NOTE.D4] },
+      { beat: 48, bass: NOTE.E2, notes: [NOTE.E3, NOTE.B3, NOTE.D4, NOTE.G4] },
+      { beat: 56, bass: NOTE.A1, notes: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.Cs4] },
+    ];
+
+    // Section A (0..32): Iconic "Last Christmas" Chorus | Section B (32..64): Sparkling Bell Interlude + Echo
+    const MELODY = [
+      // "Last Christmas, I gave you my heart" (D)
+      [0.0, NOTE.A4, 1.45, 0.95], [1.5, NOTE.A4, 0.95, 0.9], [2.5, NOTE.G4, 0.95, 0.85], [3.5, NOTE.D4, 0.45, 0.72],
+      [4.0, NOTE.A4, 0.48, 0.88], [4.5, NOTE.A4, 0.48, 0.92], [5.0, NOTE.B4, 0.48, 0.98], [5.5, NOTE.G4, 1.45, 0.9],
+      [7.0, NOTE.E4, 0.45, 0.72], [7.5, NOTE.Fs4, 0.45, 0.78],
+      // "But the very next day, you gave it away" (Bm)
+      [8.0, NOTE.G4, 0.48, 0.86], [8.5, NOTE.G4, 0.48, 0.9], [9.0, NOTE.Fs4, 0.48, 0.88], [9.5, NOTE.E4, 1.4, 0.85],
+      [11.0, NOTE.E4, 0.45, 0.76], [11.5, NOTE.Fs4, 0.45, 0.82], [12.0, NOTE.G4, 0.48, 0.88],
+      [12.5, NOTE.Fs4, 0.48, 0.86], [13.0, NOTE.E4, 0.48, 0.82], [13.5, NOTE.D4, 2.1, 0.86],
+      // "This year, to save me from tears" (Em7)
+      [16.0, NOTE.B4, 1.45, 0.98], [17.5, NOTE.B4, 0.48, 0.94], [18.0, NOTE.A4, 1.5, 0.92],
+      [20.0, NOTE.E4, 0.45, 0.76], [20.5, NOTE.B4, 0.48, 0.92], [21.0, NOTE.B4, 0.48, 0.96],
+      [21.5, NOTE.Cs5, 0.48, 1.0], [22.0, NOTE.A4, 1.45, 0.92], [23.5, NOTE.Fs4, 0.45, 0.78],
+      // "I'll give it to someone special" (A7)
+      [24.0, NOTE.G4, 0.48, 0.86], [24.5, NOTE.A4, 0.48, 0.9], [25.0, NOTE.B4, 0.48, 0.96],
+      [25.5, NOTE.A4, 0.48, 0.9], [26.0, NOTE.G4, 0.48, 0.86], [26.5, NOTE.Fs4, 0.48, 0.86],
+      [27.0, NOTE.E4, 0.95, 0.82], [28.0, NOTE.Fs4, 0.48, 0.86], [28.5, NOTE.E4, 0.48, 0.82], [29.0, NOTE.D4, 2.5, 0.88],
+
+      // Section B: Sparkling 80s Synth-Bell Hook & Music-Box Shimmer (32..64)
+      [32.0, NOTE.A5, 0.95, 0.72], [33.0, NOTE.Fs5, 0.95, 0.68], [34.0, NOTE.D5, 1.4, 0.72], [35.5, NOTE.A4, 0.48, 0.6],
+      [36.0, NOTE.A5, 0.5, 0.74], [36.5, NOTE.A5, 0.5, 0.76], [37.0, NOTE.B4 * 2, 0.5, 0.8], [37.5, NOTE.G5, 1.5, 0.72],
+      [40.0, NOTE.G5, 0.5, 0.7], [40.5, NOTE.G5, 0.5, 0.72], [41.0, NOTE.Fs5, 0.5, 0.72], [41.5, NOTE.E5, 1.4, 0.7],
+      [43.5, NOTE.Fs5, 0.5, 0.68], [44.0, NOTE.G5, 0.5, 0.72], [44.5, NOTE.Fs5, 0.5, 0.7], [45.0, NOTE.E5, 0.5, 0.66], [45.5, NOTE.D5, 2.0, 0.74],
+      [48.0, NOTE.B4 * 2, 1.4, 0.76], [49.5, NOTE.B4 * 2, 0.5, 0.72], [50.0, NOTE.A5, 1.5, 0.74],
+      [52.0, NOTE.E5, 0.5, 0.64], [52.5, NOTE.B4 * 2, 0.5, 0.74], [53.0, NOTE.B4 * 2, 0.5, 0.76], [53.5, NOTE.Cs5 * 2, 0.5, 0.78], [54.0, NOTE.A5, 1.6, 0.72],
+      [56.0, NOTE.G5, 0.5, 0.7], [56.5, NOTE.A5, 0.5, 0.74], [57.0, NOTE.B4 * 2, 0.5, 0.76], [57.5, NOTE.A5, 0.5, 0.72],
+      [58.0, NOTE.G5, 0.5, 0.68], [58.5, NOTE.Fs5, 0.5, 0.68], [59.0, NOTE.E5, 1.0, 0.66],
+      [60.0, NOTE.Fs5, 0.5, 0.7], [60.5, NOTE.E5, 0.5, 0.68], [61.0, NOTE.D5, 2.4, 0.76],
+    ];
+
+    let ac = null;
+    let master = null;
+    let reverb = null;
+    let noiseBuf = null;
+    let isPlaying = false;
+    let timerId = null;
+    let nextStepBeat = 0;
+    let loopStartTime = 0;
+
+    function buildImpulse(ctxAudio, duration = 2.2, decay = 2.4) {
+      const len = Math.floor(ctxAudio.sampleRate * duration);
+      const buf = ctxAudio.createBuffer(2, len, ctxAudio.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+      }
+      return buf;
     }
-  });
+
+    function ensureAudio() {
+      if (!ac) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        ac = new AudioCtx();
+        master = ac.createGain();
+        master.gain.value = 0.52;
+
+        reverb = ac.createConvolver();
+        reverb.buffer = buildImpulse(ac);
+        const wetGain = ac.createGain();
+        wetGain.gain.value = 0.34;
+
+        master.connect(ac.destination);
+        master.connect(reverb);
+        reverb.connect(wetGain);
+        wetGain.connect(ac.destination);
+
+        // Short white-noise buffer for sleigh-bell shimmer
+        const nLen = Math.floor(ac.sampleRate * 0.08);
+        noiseBuf = ac.createBuffer(1, nLen, ac.sampleRate);
+        const nd = noiseBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.25));
+      }
+      if (ac.state === 'suspended') {
+        ac.resume().catch(() => {});
+      }
+      return true;
+    }
+
+    function playBellLead(freq, startT, durBeats, vel) {
+      const dur = durBeats * BEAT;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, startT);
+      g.gain.linearRampToValueAtTime(0.16 * vel, startT + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.045 * vel, startT + Math.min(0.32, dur * 0.6));
+      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur + 0.38);
+
+      // Warm electric-piano / celesta body
+      const osc1 = ac.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startT);
+
+      const osc2 = ac.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, startT);
+      const g2 = ac.createGain();
+      g2.gain.setValueAtTime(0.26, startT);
+      g2.gain.exponentialRampToValueAtTime(0.01, startT + 0.22);
+
+      // Delicate music-box chime ping on attack
+      const osc3 = ac.createOscillator();
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(freq * 3, startT);
+      const g3 = ac.createGain();
+      g3.gain.setValueAtTime(0.08, startT);
+      g3.gain.exponentialRampToValueAtTime(0.001, startT + 0.12);
+
+      osc1.connect(g);
+      osc2.connect(g2);
+      g2.connect(g);
+      osc3.connect(g3);
+      g3.connect(g);
+      g.connect(master);
+
+      const stopT = startT + dur + 0.42;
+      osc1.start(startT);
+      osc2.start(startT);
+      osc3.start(startT);
+      osc1.stop(stopT);
+      osc2.stop(stopT);
+      osc3.stop(stopT);
+    }
+
+    function playPadChord(notes, startT, durBeats) {
+      const dur = durBeats * BEAT;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1180, startT);
+      filter.Q.value = 0.7;
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, startT);
+      g.gain.linearRampToValueAtTime(0.042, startT + 0.28);
+      g.gain.setValueAtTime(0.038, startT + dur - 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur + 0.35);
+
+      filter.connect(g);
+      g.connect(master);
+
+      notes.forEach((f, idx) => {
+        const osc = ac.createOscillator();
+        osc.type = idx % 2 === 0 ? 'triangle' : 'sawtooth';
+        osc.frequency.setValueAtTime(f, startT);
+        osc.detune.setValueAtTime(idx % 2 === 0 ? -5 : 5, startT);
+        osc.connect(filter);
+        osc.start(startT);
+        osc.stop(startT + dur + 0.4);
+      });
+    }
+
+    function playBass(freq, startT, durBeats) {
+      const dur = durBeats * BEAT;
+      const osc = ac.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startT);
+
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(240, startT);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, startT);
+      g.gain.linearRampToValueAtTime(0.15, startT + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(master);
+      osc.start(startT);
+      osc.stop(startT + dur + 0.05);
+    }
+
+    function playSleighTick(startT, accent) {
+      if (!noiseBuf) return;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const hp = ac.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(accent ? 8600 : 7200, startT);
+      hp.Q.value = 3.2;
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(accent ? 0.022 : 0.011, startT);
+      g.gain.exponentialRampToValueAtTime(0.0001, startT + 0.075);
+
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(master);
+      src.start(startT);
+    }
+
+    function scheduleWindow() {
+      if (!isPlaying || !ac) return;
+      const horizon = ac.currentTime + 0.25;
+      while (loopStartTime + nextStepBeat * BEAT < horizon) {
+        const beatInLoop = nextStepBeat % 64;
+        const t = loopStartTime + nextStepBeat * BEAT;
+
+        // Trigger warm synth pad + bass on chord changes
+        for (const ch of CHORDS) {
+          if (Math.abs(ch.beat - beatInLoop) < 0.01) {
+            playPadChord(ch.notes, t, 8.0);
+            playBass(ch.bass, t, 1.8);
+            playBass(ch.bass, t + 1.5 * BEAT, 1.4);
+            playBass(ch.bass, t + 4.0 * BEAT, 1.8);
+            playBass(ch.bass, t + 5.5 * BEAT, 1.4);
+          }
+        }
+
+        // Trigger melody notes falling on this 0.5-beat grid slot
+        for (const [mBeat, freq, dur, vel] of MELODY) {
+          if (Math.abs(mBeat - beatInLoop) < 0.01) {
+            playBellLead(freq, t, dur, vel);
+          }
+        }
+
+        // Gentle sleigh-bell eighth-note shimmer
+        playSleighTick(t, beatInLoop % 2 === 1);
+
+        nextStepBeat += 0.5;
+      }
+    }
+
+    return {
+      start() {
+        if (!ensureAudio()) return;
+        if (isPlaying) return;
+        isPlaying = true;
+        loopStartTime = ac.currentTime + 0.06;
+        nextStepBeat = 0;
+        scheduleWindow();
+        timerId = setInterval(scheduleWindow, 90);
+      },
+      unlock() {
+        ensureAudio();
+      },
+    };
+  }
+
+  const lastChristmasAudio = createLastChristmasPlayer();
 
   let W = window.innerWidth;
   let H = window.innerHeight;
@@ -1024,6 +1271,14 @@
   let pinkGlints = [];
   let glEngine = null;
 
+  // Tree 2 Gift Reveal: 5 Orbiting Photos + Rose-Gold Firework Burst + Sakura Petals & Hearts
+  let t2GiftOpened = false;
+  let t2GiftOpenTime = 0;
+  let t2OrbitCards = [];
+  let t2BurstSparks = [];
+  let t2Petals = [];
+  let t2Shockwaves = [];
+
   function getNoelScriptLines() {
     return [
       { start: 0.05, end: 0.48, text: '// Christmas Eve', comment: true },
@@ -1803,7 +2058,118 @@
     };
   }
 
-  function drawTree2Scene(now, time) {
+  function drawMiniHeart(x, y, size, rot, color, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 7;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.35);
+    ctx.bezierCurveTo(-size * 0.9, -size * 0.3, -size * 0.55, -size * 1.05, 0, -size * 0.42);
+    ctx.bezierCurveTo(size * 0.55, -size * 1.05, size * 0.9, -size * 0.3, 0, size * 0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnTree2GiftCelebration(originX, originY) {
+    const sparkPalette = ['#ffffff', '#ffe4f0', '#f9a8d4', '#f472b6', '#fde68a', '#fbcfe8'];
+
+    // Expanding luminous rose-gold shockwave rings from the gift box
+    t2Shockwaves.push({ x: originX, y: originY, r: 8, maxR: Math.min(W, H) * 0.46, life: 0, dur: 1.05 });
+    t2Shockwaves.push({ x: originX, y: originY, r: 4, maxR: Math.min(W, H) * 0.32, life: -0.14, dur: 0.95 });
+
+    // 115 firework / fairy-dust sparks erupting upward & outward in a fountain + radial burst
+    for (let i = 0; i < 115; i++) {
+      const isFountain = i < 55;
+      const ang = isFountain ? rand(-Math.PI * 0.88, -Math.PI * 0.12) : rand(0, Math.PI * 2);
+      const speed = isFountain ? rand(170, 440) : rand(80, 290);
+      t2BurstSparks.push({
+        x: originX + rand(-10, 10),
+        y: originY + rand(-6, 6),
+        vx: Math.cos(ang) * speed,
+        vy: Math.sin(ang) * speed - (isFountain ? 55 : 25),
+        r: rand(1.4, 3.6),
+        color: sparkPalette[i % sparkPalette.length],
+        life: 0,
+        maxLife: rand(1.1, 2.3),
+        isHeart: i % 9 === 0,
+        isGlint: i % 6 === 0,
+        rot: rand(0, Math.PI * 2),
+        vRot: rand(-3.5, 3.5),
+      });
+    }
+
+    // Ensure 42 continuously fluttering glowing sakura petals & mini hearts fill the sky
+    if (t2Petals.length < 42) {
+      const petalColors = ['#fbcfe8', '#f9a8d4', '#ffe4f0', '#fde68a', '#f472b6'];
+      for (let i = t2Petals.length; i < 42; i++) {
+        t2Petals.push({
+          x: rand(0, W),
+          y: rand(-H * 0.25, H),
+          vx: rand(-14, 18),
+          vy: rand(18, 42),
+          size: rand(3.2, 6.2),
+          rot: rand(0, Math.PI * 2),
+          vRot: rand(-1.6, 1.6),
+          swayPhase: rand(0, Math.PI * 2),
+          swaySpeed: rand(1.1, 2.3),
+          color: petalColors[i % petalColors.length],
+          alpha: rand(0.45, 0.88),
+          isHeart: i % 3 === 0,
+        });
+      }
+    }
+  }
+
+  function openTree2GiftPhotos() {
+    const isPortrait = W < H * 0.85;
+    const centerX = W * 0.5;
+    const baseY = isPortrait ? H * 0.765 : H * 0.905;
+    const boxY = baseY + (isPortrait ? 14 : 10);
+
+    spawnTree2GiftCelebration(centerX, boxY);
+
+    if (t2GiftOpened) return;
+
+    t2GiftOpened = true;
+    t2GiftOpenTime = performance.now();
+
+    const hintEl = tree2GiftHotspot.querySelector('.t2-gift-hint');
+    const ringEl = tree2GiftHotspot.querySelector('.t2-gift-ring');
+    if (hintEl) hintEl.textContent = '✨ Bắn thêm pháo hoa';
+    if (ringEl) ringEl.style.opacity = '0.45';
+
+    tree2PhotosLayer.innerHTML = '';
+    tree2PhotosLayer.classList.remove('hidden');
+    t2OrbitCards = [];
+
+    for (let i = 0; i < 5; i++) {
+      const url = activePhotoUrls[i % activePhotoUrls.length];
+      const el = document.createElement('div');
+      el.className = 't2-orbit-card';
+      el.innerHTML = `<img src="${url}" alt="Kỷ niệm ${i + 1}" loading="eager" />`;
+      el.addEventListener('pointerup', (e) => {
+        if (orbit.dragDist < 8) {
+          e.stopPropagation();
+          openPhotoZoom(url);
+        }
+      });
+      tree2PhotosLayer.appendChild(el);
+      t2OrbitCards.push({
+        el,
+        idx: i,
+        bobPhase: i * 1.35,
+        yStagger: ((i % 2 === 0 ? -1 : 1) * (18 + (i % 3) * 10)),
+      });
+    }
+  }
+
+  function drawTree2Scene(now, time, dt) {
     const elapsed = (now - t2Start) / 1000;
     updateNoelCodePanel(elapsed);
 
@@ -1827,7 +2193,7 @@
     const apexY = baseY - treeH;
     const rotY = time * 0.16 + orbit.tree2Yaw;
 
-    // Render 45,100 razor-sharp GPU particles on #gl-scene
+    // Render 48,500 razor-sharp GPU particles on #gl-scene
     if (glEngine) {
       const { gl, prog, vbo, count } = glEngine;
       gl.viewport(0, 0, glCanvas.width, glCanvas.height);
@@ -1851,6 +2217,7 @@
     }
 
     // Crisp 2D Overlay: Opening Gift Box Intro (0.0s -> 1.85s, fades into dark pause like d_01.5 -> d_02.7)
+    const boxY = baseY + (isPortrait ? 14 : 10);
     if (elapsed < 1.95) {
       const openP = easeOutCubic(clamp((elapsed - 0.95) / 0.55, 0, 1));
       const fadeOut = 1 - easeInOutCubic(clamp((elapsed - 1.38) / 0.52, 0, 1));
@@ -1860,15 +2227,20 @@
       const glow = Math.sin(openP * Math.PI) * 0.45;
       drawPink3DGiftBox(centerX, H * (isPortrait ? 0.56 : 0.535) + openP * 14, 30 * shrink, lidLift, lidTilt, glow, fadeOut);
     } else if (elapsed > 4.9) {
-      // Miniature glowing closed gift box resting under the formed tree (interactive once finale completes!)
+      // Miniature glowing gift box resting under the formed tree (pops open when clicked!)
       const baseBoxAlpha = clamp((elapsed - 4.9) / 1.1, 0, 1);
       const isInteractive = elapsed >= 13.4;
       const hoverBoost = isInteractive && tree2GiftHotspot.matches(':hover') ? 1.18 : 1.0;
       const bob = isInteractive ? Math.sin(time * 3.8) * 2.0 : 0;
-      const boxY = baseY + (isPortrait ? 14 : 10) + bob;
-      drawPink3DGiftBox(centerX, boxY, Math.max(11, treeH * 0.032) * hoverBoost, 0, 0, isInteractive ? 0.55 : 0.35, baseBoxAlpha);
+      const curBoxY = boxY + bob;
+      const openElapsed = t2GiftOpened ? (now - t2GiftOpenTime) / 1000 : 0;
+      const lidPop = t2GiftOpened ? easeOutCubic(clamp(openElapsed / 0.55, 0, 1)) : 0;
+      const lidLift = lidPop * 9;
+      const lidTilt = -lidPop * 0.26;
+      const boxGlow = t2GiftOpened ? 0.85 + 0.15 * Math.sin(time * 4.5) : isInteractive ? 0.55 : 0.35;
+      drawPink3DGiftBox(centerX, curBoxY, Math.max(11, treeH * 0.032) * hoverBoost, lidLift, lidTilt, boxGlow, baseBoxAlpha);
       if (isInteractive) {
-        tree2GiftHotspot.style.top = `${boxY}px`;
+        tree2GiftHotspot.style.top = `${curBoxY}px`;
       }
     }
 
@@ -1880,6 +2252,127 @@
         if (proj.z > 15) continue;
         const tw = Math.pow(0.5 + 0.5 * Math.sin(time * g.speed + g.phase), 2.8);
         draw4PointGlint(proj.sx, proj.sy, g.size * proj.scale, tw * 0.92 * glintProg);
+      }
+    }
+
+    // Luminous Expanding Shockwave Rings from Gift Box
+    if (t2Shockwaves.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = t2Shockwaves.length - 1; i >= 0; i--) {
+        const sw = t2Shockwaves[i];
+        sw.life += dt;
+        if (sw.life < 0) continue;
+        const p = sw.life / sw.dur;
+        if (p >= 1) {
+          t2Shockwaves.splice(i, 1);
+          continue;
+        }
+        const radius = sw.r + easeOutCubic(p) * sw.maxR;
+        const alpha = (1 - p) * 0.65;
+        ctx.strokeStyle = `rgba(255, 198, 228, ${alpha})`;
+        ctx.lineWidth = Math.max(1, (1 - p) * 3.2);
+        ctx.beginPath();
+        ctx.ellipse(sw.x, sw.y, radius, radius * 0.48, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Firework & Stardust Burst Sparks
+    if (t2BurstSparks.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = t2BurstSparks.length - 1; i >= 0; i--) {
+        const sp = t2BurstSparks[i];
+        sp.life += dt;
+        if (sp.life >= sp.maxLife) {
+          t2BurstSparks.splice(i, 1);
+          continue;
+        }
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vx *= 0.975;
+        sp.vy = sp.vy * 0.975 + 150 * dt;
+        sp.rot += sp.vRot * dt;
+
+        const fade = Math.pow(1 - sp.life / sp.maxLife, 1.35);
+        if (sp.isHeart) {
+          drawMiniHeart(sp.x, sp.y, sp.r * 2.2, sp.rot, sp.color, fade);
+        } else if (sp.isGlint) {
+          draw4PointGlint(sp.x, sp.y, sp.r * 2.4, fade);
+        } else {
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Continuously Fluttering Glowing Sakura Petals & Mini Hearts
+    if (t2Petals.length > 0) {
+      for (const pt of t2Petals) {
+        pt.y += pt.vy * dt;
+        pt.x += (pt.vx + Math.sin(time * pt.swaySpeed + pt.swayPhase) * 20) * dt;
+        pt.rot += pt.vRot * dt;
+        if (pt.y > H + 16) {
+          pt.y = -14;
+          pt.x = rand(0, W);
+        }
+        if (pt.x < -16) pt.x = W + 16;
+        if (pt.x > W + 16) pt.x = -16;
+
+        const shimmer = 0.72 + 0.28 * Math.sin(time * 2.4 + pt.swayPhase);
+        if (pt.isHeart) {
+          drawMiniHeart(pt.x, pt.y, pt.size * 0.95, Math.sin(pt.rot) * 0.45, pt.color, pt.alpha * shimmer);
+        } else {
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.globalAlpha = pt.alpha * shimmer;
+          ctx.fillStyle = pt.color;
+          ctx.shadowColor = '#f472b6';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pt.size, pt.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    // 5 Luminous Framed Photos Blooming & Orbiting in 3D Around Tree 2
+    if (t2GiftOpened && t2OrbitCards.length > 0) {
+      const openSec = (now - t2GiftOpenTime) / 1000;
+      const rx = isPortrait ? Math.min(W * 0.365, 168) : Math.min(W * 0.195, treeH * 0.47);
+      const ry = isPortrait ? treeH * 0.14 : treeH * 0.135;
+      const orbitCenterY = apexY + treeH * 0.51;
+
+      for (const card of t2OrbitCards) {
+        const bloom = easeOutCubic(clamp((openSec - card.idx * 0.08) / 1.05, 0, 1));
+        const ang = (card.idx / 5) * Math.PI * 2 + time * 0.34 + orbit.tree2Yaw;
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang); // +1 = front of tree, -1 = behind tree
+
+        const targetX = centerX + cosA * rx;
+        const bob = Math.sin(time * 1.45 + card.bobPhase) * (isPortrait ? 7 : 10);
+        const targetY = orbitCenterY + sinA * ry + card.yStagger * (isPortrait ? 0.55 : 1) + bob;
+
+        const sx = centerX + (targetX - centerX) * bloom;
+        const sy = boxY + (targetY - boxY) * bloom;
+
+        const frontFactor = 0.5 + 0.5 * sinA; // 0 (back) -> 1 (front)
+        const scale = (0.2 + 0.8 * bloom) * (0.68 + 0.38 * frontFactor);
+        const opacity = bloom * (0.42 + 0.58 * frontFactor);
+        const tiltDeg = cosA * 7.5 + Math.sin(time * 1.2 + card.bobPhase) * 2.2;
+
+        card.el.style.zIndex = String(14 + Math.round(frontFactor * 10));
+        card.el.style.opacity = opacity.toFixed(3);
+        card.el.style.filter = `brightness(${(0.74 + 0.3 * frontFactor).toFixed(2)})`;
+        card.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)}) rotate(${tiltDeg.toFixed(2)}deg)`;
       }
     }
   }
@@ -1894,6 +2387,7 @@
   }
 
   function handlePassDigit(digit) {
+    lastChristmasAudio.unlock();
     if (!passLocked || passChecking || enteredPass.length >= 4) return;
     enteredPass += digit;
     renderPassDots();
@@ -2024,80 +2518,10 @@
   });
 
   // ============================================================================
-  // TREE 2 GIFT PICKER LIST & PERSONALIZED MESSAGES
+  // SETUP START, TREE TRANSITION & TREE 2 GIFT BOX CLICK
   // ============================================================================
-  const SECRET_GIFTS = [
-    {
-      emoji: '🧸',
-      title: 'Gấu bông ấm áp',
-      hint: 'Ôm thật chặt mỗi tối mùa đông',
-      message: (name) =>
-        `Gửi ${name}, chúc cậu luôn có một em gấu bông thật mềm để ôm mỗi khi trời trở lạnh. Mong rằng mỗi lần nhìn thấy em ấy, cậu sẽ luôn cảm thấy bình an và mỉm cười thật tươi nha! ♥`,
-    },
-    {
-      emoji: '🧋',
-      title: 'Trà sữa & đồ ăn ngon',
-      hint: 'Một buổi hẹn ăn món cậu thích',
-      message: (name) =>
-        `Gửi ${name}, suất trà sữa full topping cùng một bữa ăn thật ngon đang chờ cậu đấy! Cứ chọn ngày rảnh rồi nhắn mình, mùa đông này không để cậu phải đói bụng đâu nha! ✨`,
-    },
-    {
-      emoji: '💐',
-      title: 'Bó hoa tươi rực rỡ',
-      hint: 'Ngọt ngào như nụ cười của cậu',
-      message: (name) =>
-        `Gửi ${name}, một bó hoa thật xinh dành riêng cho cô gái rạng rỡ nhất mùa Giáng Sinh này. Chúc cậu mỗi ngày đều thơm ngát niềm vui và luôn được yêu thương trọn vẹn nhé! 🌸`,
-    },
-    {
-      emoji: '🎬',
-      title: 'Một buổi đi xem phim',
-      hint: 'Phim cậu thích + bắp nước đầy đủ',
-      message: (name) =>
-        `Gửi ${name}, vé xem phim và bắp rang bơ đã sẵn sàng! Mong sớm có một buổi tối thật chill cùng cậu tận hưởng bộ phim hay nhất mùa Noel này nhé! 🍿✨`,
-    },
-    {
-      emoji: '🧣',
-      title: 'Khăn len giữ ấm',
-      hint: 'Giữ ấm mỗi khi gió đông về',
-      message: (name) =>
-        `Gửi ${name}, ngoài trời mùa đông se lạnh lắm, nhớ quàng khăn thật ấm và giữ gìn sức khỏe nhé! Chiếc khăn nhỏ này gói trọn sự quan tâm ấm áp dành cho cậu đấy! ❄️♥`,
-    },
-    {
-      emoji: '✨',
-      title: 'Điều ước bí mật',
-      hint: 'Bất cứ điều gì cậu muốn!',
-      message: (name) =>
-        `Gửi ${name}, tấm vé điều ước đặc biệt này thuộc về cậu! Dù là món quà nhỏ hay một điều bất ngờ nào đó cậu đang ấp ủ, cứ nói với mình để mình thực hiện cho cậu nhé! 🎁💫`,
-    },
-  ];
-
-  function renderSecretGiftOptions() {
-    giftModalName.textContent = recipientName;
-    giftOptionsGrid.innerHTML = SECRET_GIFTS.map(
-      (g, idx) =>
-        `<button type="button" class="gift-option-btn" data-gift-idx="${idx}">` +
-        `<span class="gift-opt-emoji">${g.emoji}</span>` +
-        `<div class="gift-opt-info">` +
-        `<div class="gift-opt-title">${g.title}</div>` +
-        `<div class="gift-opt-hint">${g.hint}</div>` +
-        `</div>` +
-        `</button>`
-    ).join('');
-
-    giftOptionsGrid.querySelectorAll('[data-gift-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const g = SECRET_GIFTS[Number(btn.dataset.giftIdx)];
-        if (!g) return;
-        giftResIcon.textContent = g.emoji;
-        giftResName.textContent = g.title;
-        giftResMessage.textContent = g.message(recipientName);
-        giftListView.classList.add('hidden');
-        giftResultView.classList.remove('hidden');
-      });
-    });
-  }
-
   setupStartTree1Btn.addEventListener('click', () => {
+    lastChristmasAudio.unlock();
     applyPersonalization();
     setupOpen = false;
     setupOverlay.classList.add('hidden');
@@ -2121,46 +2545,18 @@
     activateTreeMode('tree2');
   });
 
-  function openTree2SecretGift() {
-    renderSecretGiftOptions();
-    giftListView.classList.remove('hidden');
-    giftResultView.classList.add('hidden');
-    secretGiftModal.classList.remove('hidden');
-    document.body.classList.add('blurred');
-  }
-
-  function closeTree2SecretGift() {
-    secretGiftModal.classList.add('hidden');
-    document.body.classList.remove('blurred');
-  }
-
   tree2GiftHotspot.addEventListener('click', (e) => {
     e.stopPropagation();
-    openTree2SecretGift();
+    lastChristmasAudio.start();
+    openTree2GiftPhotos();
   });
-  closeSecretGiftBtn.addEventListener('click', closeTree2SecretGift);
-  secretGiftBackdrop.addEventListener('click', closeTree2SecretGift);
-  giftBackBtn.addEventListener('click', () => {
-    giftResultView.classList.add('hidden');
-    giftListView.classList.remove('hidden');
-  });
-  giftDoneBtn.addEventListener('click', closeTree2SecretGift);
 
   // ============================================================================
   // MODE SWITCHING, AUDIO & INTERACTION CONTROLS
   // ============================================================================
-  function syncAudioForMode(mode) {
+  function syncAudioForMode() {
     if (passLocked || setupOpen || chooserOpen) return;
-    if (mode === 'tree1') {
-      bgm2.pause();
-      bgm1.volume = 0.85;
-      bgm1.play().catch(() => {});
-    } else if (mode === 'tree2') {
-      bgm1.pause();
-      bgm2.volume = 0.85;
-      if (bgm2.currentTime >= 19.4) bgm2.currentTime = 0;
-      bgm2.play().catch(() => {});
-    }
+    lastChristmasAudio.start();
   }
 
   function activateTreeMode(mode) {
@@ -2173,7 +2569,18 @@
     gift2Prompt.classList.add('hidden');
     nextTree2Btn.classList.add('hidden');
     tree2GiftHotspot.classList.add('hidden');
-    secretGiftModal.classList.add('hidden');
+    tree2PhotosLayer.classList.add('hidden');
+    tree2PhotosLayer.innerHTML = '';
+    t2GiftOpened = false;
+    t2OrbitCards = [];
+    t2BurstSparks = [];
+    t2Petals = [];
+    t2Shockwaves = [];
+    const hintEl = tree2GiftHotspot.querySelector('.t2-gift-hint');
+    const ringEl = tree2GiftHotspot.querySelector('.t2-gift-ring');
+    if (hintEl) hintEl.textContent = '✨ Bấm mở hộp quà';
+    if (ringEl) ringEl.style.opacity = '';
+
     document.body.dataset.mode = mode;
     document.body.classList.remove('blurred');
 
@@ -2275,8 +2682,8 @@
 
   function onPointerDown(e) {
     if (passLocked || setupOpen || chooserOpen) return;
-    syncAudioForMode(activeMode);
-    if (!cardModal.classList.contains('hidden') || !zoomModal.classList.contains('hidden') || !secretGiftModal.classList.contains('hidden')) return;
+    syncAudioForMode();
+    if (!cardModal.classList.contains('hidden') || !zoomModal.classList.contains('hidden')) return;
     if (e.target.closest('button') || e.target.closest('#pg-to') || e.target.closest('.mode-switcher')) return;
 
     orbit.isDown = true;
@@ -2366,7 +2773,7 @@
         updateGalaxyScene(now, time);
       }
     } else if (activeMode === 'tree2') {
-      drawTree2Scene(now, time);
+      drawTree2Scene(now, time, dt);
     }
 
     requestAnimationFrame(tick);
