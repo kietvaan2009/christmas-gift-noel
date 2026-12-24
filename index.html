@@ -99,7 +99,7 @@
 
       <div class="setup-field">
         <div class="setup-label-row">
-          <span class="setup-label">Ảnh kỷ niệm cho Cây 1 (tối đa 5 tấm)</span>
+          <span class="setup-label">Ảnh kỷ niệm cho cây thông (tối đa 5 tấm)</span>
           <span id="setup-photo-count" class="setup-count">0 / 5 ảnh</span>
         </div>
 
@@ -370,42 +370,11 @@
     title="Bấm vào hộp quà"
   >
     <span class="t2-gift-ring"></span>
-    <span class="t2-gift-hint">✨ Bấm vào hộp quà</span>
+    <span class="t2-gift-hint">✨ Bấm mở hộp quà</span>
   </button>
 
-  <!-- Gift Picker Modal when Clicking Tree 2's Gift Box -->
-  <div id="secret-gift-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="secret-gift-title">
-    <div class="modal-backdrop" id="secret-gift-backdrop"></div>
-    <div class="secret-gift-card">
-      <button type="button" id="close-secret-gift-btn" class="close-btn" aria-label="Đóng">&times;</button>
-
-      <!-- Step A: Gift List View -->
-      <div id="gift-list-view">
-        <div class="secret-gift-badge">🎁 Quà Giáng Sinh Dành Riêng Cho <span id="gift-modal-name">Quynh Anh</span></div>
-        <h2 id="secret-gift-title" class="secret-gift-title">Chọn món quà cậu thích nhé</h2>
-        <p class="secret-gift-sub">Mỗi món quà đều đi kèm một lời nhắn nhỏ từ mình ✨</p>
-        <div id="gift-options-grid" class="gift-options-grid"></div>
-      </div>
-
-      <!-- Step B: Selected Gift + Sweet Message View -->
-      <div id="gift-result-view" class="hidden">
-        <div id="gift-res-icon" class="gift-res-icon">🧸</div>
-        <div class="gift-res-label">Món quà cậu đã chọn</div>
-        <h3 id="gift-res-name" class="gift-res-name">Gấu bông ấm áp</h3>
-        <div class="gift-res-divider"><span>✦</span></div>
-        <p id="gift-res-message" class="gift-res-message"></p>
-        <p class="gift-res-note">📸 Chụp màn hình gửi lại cho mình để nhận quà nha!</p>
-        <div class="gift-res-actions">
-          <button type="button" id="gift-back-btn" class="gift-btn-outline">← Chọn lại món khác</button>
-          <button type="button" id="gift-done-btn" class="gift-btn-pink">Nhận quà ♥</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Audio Tracks for Tree 1 & Tree 2 (lossless lightweight m4a) -->
-  <audio id="bgm" src="assets/bgm1.m4a" loop preload="auto"></audio>
-  <audio id="bgm2" src="assets/bgm2.m4a" preload="auto"></audio>
+  <!-- 5 Orbiting Framed Photos Around Tree 2 (revealed when clicking the gift box) -->
+  <div id="tree2-photos-layer" class="tree2-photos-layer hidden" aria-hidden="true"></div>
 
   <script src="app.js"></script>
 </body>
