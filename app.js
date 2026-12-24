@@ -51,274 +51,15 @@
   const pgTo = document.getElementById('pg-to');
   const pgRecipient = document.getElementById('pg-recipient');
 
-  // ============================================================================
-  // WEB AUDIO ENGINE — "LAST CHRISTMAS" (D Major, 108 BPM, Lush Music-Box & Pad)
-  // ============================================================================
-  function createLastChristmasPlayer() {
-    const BPM = 108;
-    const BEAT = 60 / BPM;
-    const NOTE = {
-      A1: 55.0, B1: 61.74, D2: 73.42, E2: 82.41,
-      A2: 110.0, B2: 123.47, D3: 146.83, E3: 164.81, Fs3: 185.0, G3: 196.0, A3: 220.0, B3: 246.94,
-      Cs4: 277.18, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.0, A4: 440.0, B4: 493.88,
-      Cs5: 554.37, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.0,
-    };
-
-    // 4-chord iconic progression (each 8 beats = 2 bars)
-    const CHORDS = [
-      { beat: 0, bass: NOTE.D2, notes: [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.D4] },
-      { beat: 8, bass: NOTE.B1, notes: [NOTE.B2, NOTE.Fs3, NOTE.B3, NOTE.D4] },
-      { beat: 16, bass: NOTE.E2, notes: [NOTE.E3, NOTE.B3, NOTE.D4, NOTE.G4] },
-      { beat: 24, bass: NOTE.A1, notes: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.Cs4] },
-      { beat: 32, bass: NOTE.D2, notes: [NOTE.D3, NOTE.Fs3, NOTE.A3, NOTE.D4] },
-      { beat: 40, bass: NOTE.B1, notes: [NOTE.B2, NOTE.Fs3, NOTE.B3, NOTE.D4] },
-      { beat: 48, bass: NOTE.E2, notes: [NOTE.E3, NOTE.B3, NOTE.D4, NOTE.G4] },
-      { beat: 56, bass: NOTE.A1, notes: [NOTE.A2, NOTE.E3, NOTE.G3, NOTE.Cs4] },
-    ];
-
-    // Section A (0..32): Iconic "Last Christmas" Chorus | Section B (32..64): Sparkling Bell Interlude + Echo
-    const MELODY = [
-      // "Last Christmas, I gave you my heart" (D)
-      [0.0, NOTE.A4, 1.45, 0.95], [1.5, NOTE.A4, 0.95, 0.9], [2.5, NOTE.G4, 0.95, 0.85], [3.5, NOTE.D4, 0.45, 0.72],
-      [4.0, NOTE.A4, 0.48, 0.88], [4.5, NOTE.A4, 0.48, 0.92], [5.0, NOTE.B4, 0.48, 0.98], [5.5, NOTE.G4, 1.45, 0.9],
-      [7.0, NOTE.E4, 0.45, 0.72], [7.5, NOTE.Fs4, 0.45, 0.78],
-      // "But the very next day, you gave it away" (Bm)
-      [8.0, NOTE.G4, 0.48, 0.86], [8.5, NOTE.G4, 0.48, 0.9], [9.0, NOTE.Fs4, 0.48, 0.88], [9.5, NOTE.E4, 1.4, 0.85],
-      [11.0, NOTE.E4, 0.45, 0.76], [11.5, NOTE.Fs4, 0.45, 0.82], [12.0, NOTE.G4, 0.48, 0.88],
-      [12.5, NOTE.Fs4, 0.48, 0.86], [13.0, NOTE.E4, 0.48, 0.82], [13.5, NOTE.D4, 2.1, 0.86],
-      // "This year, to save me from tears" (Em7)
-      [16.0, NOTE.B4, 1.45, 0.98], [17.5, NOTE.B4, 0.48, 0.94], [18.0, NOTE.A4, 1.5, 0.92],
-      [20.0, NOTE.E4, 0.45, 0.76], [20.5, NOTE.B4, 0.48, 0.92], [21.0, NOTE.B4, 0.48, 0.96],
-      [21.5, NOTE.Cs5, 0.48, 1.0], [22.0, NOTE.A4, 1.45, 0.92], [23.5, NOTE.Fs4, 0.45, 0.78],
-      // "I'll give it to someone special" (A7)
-      [24.0, NOTE.G4, 0.48, 0.86], [24.5, NOTE.A4, 0.48, 0.9], [25.0, NOTE.B4, 0.48, 0.96],
-      [25.5, NOTE.A4, 0.48, 0.9], [26.0, NOTE.G4, 0.48, 0.86], [26.5, NOTE.Fs4, 0.48, 0.86],
-      [27.0, NOTE.E4, 0.95, 0.82], [28.0, NOTE.Fs4, 0.48, 0.86], [28.5, NOTE.E4, 0.48, 0.82], [29.0, NOTE.D4, 2.5, 0.88],
-
-      // Section B: Sparkling 80s Synth-Bell Hook & Music-Box Shimmer (32..64)
-      [32.0, NOTE.A5, 0.95, 0.72], [33.0, NOTE.Fs5, 0.95, 0.68], [34.0, NOTE.D5, 1.4, 0.72], [35.5, NOTE.A4, 0.48, 0.6],
-      [36.0, NOTE.A5, 0.5, 0.74], [36.5, NOTE.A5, 0.5, 0.76], [37.0, NOTE.B4 * 2, 0.5, 0.8], [37.5, NOTE.G5, 1.5, 0.72],
-      [40.0, NOTE.G5, 0.5, 0.7], [40.5, NOTE.G5, 0.5, 0.72], [41.0, NOTE.Fs5, 0.5, 0.72], [41.5, NOTE.E5, 1.4, 0.7],
-      [43.5, NOTE.Fs5, 0.5, 0.68], [44.0, NOTE.G5, 0.5, 0.72], [44.5, NOTE.Fs5, 0.5, 0.7], [45.0, NOTE.E5, 0.5, 0.66], [45.5, NOTE.D5, 2.0, 0.74],
-      [48.0, NOTE.B4 * 2, 1.4, 0.76], [49.5, NOTE.B4 * 2, 0.5, 0.72], [50.0, NOTE.A5, 1.5, 0.74],
-      [52.0, NOTE.E5, 0.5, 0.64], [52.5, NOTE.B4 * 2, 0.5, 0.74], [53.0, NOTE.B4 * 2, 0.5, 0.76], [53.5, NOTE.Cs5 * 2, 0.5, 0.78], [54.0, NOTE.A5, 1.6, 0.72],
-      [56.0, NOTE.G5, 0.5, 0.7], [56.5, NOTE.A5, 0.5, 0.74], [57.0, NOTE.B4 * 2, 0.5, 0.76], [57.5, NOTE.A5, 0.5, 0.72],
-      [58.0, NOTE.G5, 0.5, 0.68], [58.5, NOTE.Fs5, 0.5, 0.68], [59.0, NOTE.E5, 1.0, 0.66],
-      [60.0, NOTE.Fs5, 0.5, 0.7], [60.5, NOTE.E5, 0.5, 0.68], [61.0, NOTE.D5, 2.4, 0.76],
-    ];
-
-    let ac = null;
-    let master = null;
-    let reverb = null;
-    let noiseBuf = null;
-    let isPlaying = false;
-    let timerId = null;
-    let nextStepBeat = 0;
-    let loopStartTime = 0;
-
-    function buildImpulse(ctxAudio, duration = 2.2, decay = 2.4) {
-      const len = Math.floor(ctxAudio.sampleRate * duration);
-      const buf = ctxAudio.createBuffer(2, len, ctxAudio.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-        }
-      }
-      return buf;
+  // Background Music Element (Last Christmas — extracted from user's video)
+  const bgm = document.getElementById('bgm');
+  function playBgm() {
+    if (!bgm) return;
+    bgm.volume = 0.9;
+    if (bgm.paused) {
+      bgm.play().catch(() => {});
     }
-
-    function ensureAudio() {
-      if (!ac) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return false;
-        ac = new AudioCtx();
-        master = ac.createGain();
-        master.gain.value = 0.52;
-
-        reverb = ac.createConvolver();
-        reverb.buffer = buildImpulse(ac);
-        const wetGain = ac.createGain();
-        wetGain.gain.value = 0.34;
-
-        master.connect(ac.destination);
-        master.connect(reverb);
-        reverb.connect(wetGain);
-        wetGain.connect(ac.destination);
-
-        // Short white-noise buffer for sleigh-bell shimmer
-        const nLen = Math.floor(ac.sampleRate * 0.08);
-        noiseBuf = ac.createBuffer(1, nLen, ac.sampleRate);
-        const nd = noiseBuf.getChannelData(0);
-        for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.25));
-      }
-      if (ac.state === 'suspended') {
-        ac.resume().catch(() => {});
-      }
-      return true;
-    }
-
-    function playBellLead(freq, startT, durBeats, vel) {
-      const dur = durBeats * BEAT;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, startT);
-      g.gain.linearRampToValueAtTime(0.16 * vel, startT + 0.014);
-      g.gain.exponentialRampToValueAtTime(0.045 * vel, startT + Math.min(0.32, dur * 0.6));
-      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur + 0.38);
-
-      // Warm electric-piano / celesta body
-      const osc1 = ac.createOscillator();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, startT);
-
-      const osc2 = ac.createOscillator();
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(freq * 2, startT);
-      const g2 = ac.createGain();
-      g2.gain.setValueAtTime(0.26, startT);
-      g2.gain.exponentialRampToValueAtTime(0.01, startT + 0.22);
-
-      // Delicate music-box chime ping on attack
-      const osc3 = ac.createOscillator();
-      osc3.type = 'sine';
-      osc3.frequency.setValueAtTime(freq * 3, startT);
-      const g3 = ac.createGain();
-      g3.gain.setValueAtTime(0.08, startT);
-      g3.gain.exponentialRampToValueAtTime(0.001, startT + 0.12);
-
-      osc1.connect(g);
-      osc2.connect(g2);
-      g2.connect(g);
-      osc3.connect(g3);
-      g3.connect(g);
-      g.connect(master);
-
-      const stopT = startT + dur + 0.42;
-      osc1.start(startT);
-      osc2.start(startT);
-      osc3.start(startT);
-      osc1.stop(stopT);
-      osc2.stop(stopT);
-      osc3.stop(stopT);
-    }
-
-    function playPadChord(notes, startT, durBeats) {
-      const dur = durBeats * BEAT;
-      const filter = ac.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1180, startT);
-      filter.Q.value = 0.7;
-
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, startT);
-      g.gain.linearRampToValueAtTime(0.042, startT + 0.28);
-      g.gain.setValueAtTime(0.038, startT + dur - 0.35);
-      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur + 0.35);
-
-      filter.connect(g);
-      g.connect(master);
-
-      notes.forEach((f, idx) => {
-        const osc = ac.createOscillator();
-        osc.type = idx % 2 === 0 ? 'triangle' : 'sawtooth';
-        osc.frequency.setValueAtTime(f, startT);
-        osc.detune.setValueAtTime(idx % 2 === 0 ? -5 : 5, startT);
-        osc.connect(filter);
-        osc.start(startT);
-        osc.stop(startT + dur + 0.4);
-      });
-    }
-
-    function playBass(freq, startT, durBeats) {
-      const dur = durBeats * BEAT;
-      const osc = ac.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, startT);
-
-      const lp = ac.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(240, startT);
-
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.0001, startT);
-      g.gain.linearRampToValueAtTime(0.15, startT + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
-
-      osc.connect(lp);
-      lp.connect(g);
-      g.connect(master);
-      osc.start(startT);
-      osc.stop(startT + dur + 0.05);
-    }
-
-    function playSleighTick(startT, accent) {
-      if (!noiseBuf) return;
-      const src = ac.createBufferSource();
-      src.buffer = noiseBuf;
-      const hp = ac.createBiquadFilter();
-      hp.type = 'bandpass';
-      hp.frequency.setValueAtTime(accent ? 8600 : 7200, startT);
-      hp.Q.value = 3.2;
-
-      const g = ac.createGain();
-      g.gain.setValueAtTime(accent ? 0.022 : 0.011, startT);
-      g.gain.exponentialRampToValueAtTime(0.0001, startT + 0.075);
-
-      src.connect(hp);
-      hp.connect(g);
-      g.connect(master);
-      src.start(startT);
-    }
-
-    function scheduleWindow() {
-      if (!isPlaying || !ac) return;
-      const horizon = ac.currentTime + 0.25;
-      while (loopStartTime + nextStepBeat * BEAT < horizon) {
-        const beatInLoop = nextStepBeat % 64;
-        const t = loopStartTime + nextStepBeat * BEAT;
-
-        // Trigger warm synth pad + bass on chord changes
-        for (const ch of CHORDS) {
-          if (Math.abs(ch.beat - beatInLoop) < 0.01) {
-            playPadChord(ch.notes, t, 8.0);
-            playBass(ch.bass, t, 1.8);
-            playBass(ch.bass, t + 1.5 * BEAT, 1.4);
-            playBass(ch.bass, t + 4.0 * BEAT, 1.8);
-            playBass(ch.bass, t + 5.5 * BEAT, 1.4);
-          }
-        }
-
-        // Trigger melody notes falling on this 0.5-beat grid slot
-        for (const [mBeat, freq, dur, vel] of MELODY) {
-          if (Math.abs(mBeat - beatInLoop) < 0.01) {
-            playBellLead(freq, t, dur, vel);
-          }
-        }
-
-        // Gentle sleigh-bell eighth-note shimmer
-        playSleighTick(t, beatInLoop % 2 === 1);
-
-        nextStepBeat += 0.5;
-      }
-    }
-
-    return {
-      start() {
-        if (!ensureAudio()) return;
-        if (isPlaying) return;
-        isPlaying = true;
-        loopStartTime = ac.currentTime + 0.06;
-        nextStepBeat = 0;
-        scheduleWindow();
-        timerId = setInterval(scheduleWindow, 90);
-      },
-      unlock() {
-        ensureAudio();
-      },
-    };
   }
-
-  const lastChristmasAudio = createLastChristmasPlayer();
 
   let W = window.innerWidth;
   let H = window.innerHeight;
@@ -2387,7 +2128,6 @@
   }
 
   function handlePassDigit(digit) {
-    lastChristmasAudio.unlock();
     if (!passLocked || passChecking || enteredPass.length >= 4) return;
     enteredPass += digit;
     renderPassDots();
@@ -2521,7 +2261,6 @@
   // SETUP START, TREE TRANSITION & TREE 2 GIFT BOX CLICK
   // ============================================================================
   setupStartTree1Btn.addEventListener('click', () => {
-    lastChristmasAudio.unlock();
     applyPersonalization();
     setupOpen = false;
     setupOverlay.classList.add('hidden');
@@ -2547,7 +2286,7 @@
 
   tree2GiftHotspot.addEventListener('click', (e) => {
     e.stopPropagation();
-    lastChristmasAudio.start();
+    playBgm();
     openTree2GiftPhotos();
   });
 
@@ -2556,7 +2295,7 @@
   // ============================================================================
   function syncAudioForMode() {
     if (passLocked || setupOpen || chooserOpen) return;
-    lastChristmasAudio.start();
+    playBgm();
   }
 
   function activateTreeMode(mode) {
