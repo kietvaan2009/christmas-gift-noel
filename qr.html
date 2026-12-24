@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Mã QR Giáng Sinh — Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Quicksand', system-ui, sans-serif;
+      color: #f1f5f9;
+      background: radial-gradient(circle at 50% 35%, #123b32 0%, #091d24 55%, #040b12 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+    .wrap {
+      width: min(920px, 96vw);
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #qr-poster {
+      width: min(390px, 90vw);
+      height: auto;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 34px rgba(250, 204, 21, 0.16);
+      display: block;
+    }
+    .controls-card {
+      padding: 28px 26px;
+      border-radius: 20px;
+      background: rgba(11, 28, 38, 0.82);
+      border: 1px solid rgba(253, 224, 71, 0.25);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .title {
+      font-family: 'Dancing Script', 'Segoe Script', cursive;
+      font-size: 36px;
+      color: #fef08a;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .field { margin-bottom: 16px; }
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2f1f8;
+      margin-bottom: 6px;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(5, 14, 22, 0.72);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    }
+    .theme-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .theme-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .theme-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .theme-btn.active {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.18);
+      color: #fef08a;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .btn-download {
+      flex: 1.4;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #c81e3a, #e11d48);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(200, 30, 58, 0.42);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .btn-download:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.6);
+    }
+    .btn-back {
+      flex: 0.9;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .btn-back:hover { background: rgba(255, 255, 255, 0.15); }
+    .tip {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="preview-col">
+      <canvas id="qr-poster" width="900" height="1140"></canvas>
+    </div>
+
+    <div class="controls-card">
+      <h1 class="title">Mã QR Giáng Sinh</h1>
+      <p class="subtitle">
+        Dán link web sau khi bạn đăng lên mạng (GitHub Pages, Vercel, Netlify...) để tạo mã QR tông màu Giáng Sinh gửi bạn bè quét ngay nhé!
+      </p>
+
+      <div class="field">
+        <label class="label" for="qr-url">Link trang quà Giáng Sinh</label>
+        <input id="qr-url" class="input" type="text" placeholder="https://ten-cua-ban.vercel.app" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="qr-caption">Lời nhắn trên thẻ QR</label>
+        <input id="qr-caption" class="input" type="text" value="Quét mã để mở quà Giáng Sinh nhé!" maxlength="48" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="qr-pass">Gợi ý Pass (để trống nếu muốn ẩn)</label>
+        <input id="qr-pass" class="input" type="text" value="Pass: 2512" maxlength="24" />
+      </div>
+
+      <div class="field">
+        <span class="label">Tông màu Giáng Sinh</span>
+        <div class="theme-row">
+          <button type="button" class="theme-btn active" data-qr-theme="classic">🎄 Xanh &amp; Đỏ</button>
+          <button type="button" class="theme-btn" data-qr-theme="winter">❄️ Đêm Tuyết</button>
+          <button type="button" class="theme-btn" data-qr-theme="pink">🌸 Sao Hồng</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="download-btn" class="btn-download">⬇️ Tải ảnh QR (PNG)</button>
+        <a href="index.html" class="btn-back">🎄 Mở trang quà</a>
+      </div>
+
+      <p class="tip">
+        💡 Mẹo: Mã QR sử dụng mức sửa lỗi cao (ECC-H 30%) với độ tương phản rõ ràng nên camera iPhone, Android và Zalo đều quét cực nhanh dù có biểu tượng cây thông ở giữa.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Minimal Self-Contained ISO/IEC 18004 QR Code Encoder (Byte Mode, ECC-H)
+    // =========================================================================
+    const QREncoder = (() => {
+      // ECC-H specs for versions 1..10: [totalCodewords, ecCodewordsPerBlock, numBlocks]
+      const VER_SPEC = [
+        null,
+        [26, 17, 1],
+        [44, 28, 1],
+        [70, 22, 2],
+        [100, 16, 4],
+        [134, 22, 4],
+        [172, 28, 4],
+        [196, 26, 5],
+        [242, 26, 6],
+        [292, 24, 8],
+        [346, 28, 8],
+      ];
+
+      // Alignment pattern center positions for versions 1..10
+      const ALIGN_POS = [
+        [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+        [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+      ];
+
+      // GF(256) with primitive polynomial 0x11D
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      (() => {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      })();
+
+      function gfMul(a, b) {
+        return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsDivisor(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly.slice(1);
+      }
+
+      function rsRemainder(data, deg) {
+        const div = rsDivisor(deg);
+        const rem = new Uint8Array(deg);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          rem.copyWithin(0, 1);
+          rem[deg - 1] = 0;
+          for (let j = 0; j < deg; j++) rem[j] ^= gfMul(div[j], factor);
+        }
+        return rem;
+      }
+
+      function encode(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        for (; ver <= 10; ver++) {
+          const [total, ecPerBlock, blocks] = VER_SPEC[ver];
+          const dataCap = total - ecPerBlock * blocks;
+          const headerBytes = ver < 10 ? 2 : 3;
+          if (bytes.length + headerBytes <= dataCap) break;
+        }
+        if (ver > 10) ver = 10;
+
+        const [totalCw, ecPerBlock, numBlocks] = VER_SPEC[ver];
+        const dataCap = totalCw - ecPerBlock * numBlocks;
+
+        // Build bit stream (Byte mode = 0100)
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+
+        // Terminator & padding
+        const capBits = dataCap * 8;
+        pushBits(0, Math.min(4, capBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (bits.length < capBits) {
+          pushBits(pads[pIdx % 2], 8);
+          pIdx++;
+        }
+
+        const dataCw = new Uint8Array(dataCap);
+        for (let i = 0; i < dataCap; i++) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+          dataCw[i] = v;
+        }
+
+        // Split into RS blocks & interleave
+        const shortBlocks = numBlocks - (totalCw % numBlocks);
+        const shortLen = Math.floor(totalCw / numBlocks) - ecPerBlock;
+        const blocksData = [];
+        const blocksEcc = [];
+        let offset = 0;
+        for (let b = 0; b < numBlocks; b++) {
+          const len = shortLen + (b >= shortBlocks ? 1 : 0);
+          const slice = dataCw.subarray(offset, offset + len);
+          offset += len;
+          blocksData.push(slice);
+          blocksEcc.push(rsRemainder(slice, ecPerBlock));
+        }
+
+        const finalCw = [];
+        const maxDataLen = shortLen + (shortBlocks < numBlocks ? 1 : 0);
+        for (let i = 0; i < maxDataLen; i++) {
+          for (let b = 0; b < numBlocks; b++) {
+            if (i < blocksData[b].length) finalCw.push(blocksData[b][i]);
+          }
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (let b = 0; b < numBlocks; b++) finalCw.push(blocksEcc[b][i]);
+        }
+
+        const size = ver * 4 + 17;
+        const mat = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, v) => {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          mat[r][c] = v ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        // Finder patterns + separators
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r, c, inOuter && (onBorder || inCore));
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Alignment patterns
+        const ap = ALIGN_POS[ver];
+        for (const r of ap) {
+          for (const c of ap) {
+            if (isFunc[r][c]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dist = Math.max(Math.abs(dr), Math.abs(dc));
+                setFunc(r + dr, c + dc, dist !== 1);
+              }
+            }
+          }
+        }
+
+        // Reserve format info + dark module
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = size - 8; i < size; i++) {
+          setFunc(8, i, 0);
+          setFunc(i, 8, 0);
+        }
+        setFunc(size - 8, 8, 1);
+
+        // Version info for ver >= 7
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+          const vBits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >>> i) & 1;
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        // Place data bits in zigzag
+        let bitIdx = 0;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          const upward = ((right + 1) & 2) === 0;
+          for (let vert = 0; vert < size; vert++) {
+            const r = upward ? size - 1 - vert : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                const byte = finalCw[bitIdx >>> 3] || 0;
+                const bit = (byte >>> (7 - (bitIdx & 7))) & 1;
+                mat[r][c] = bit;
+                bitIdx++;
+              }
+            }
+          }
+        }
+
+        // Apply Mask 0 ((r + c) % 2 === 0) and write ECC-H (level bits = 10) Format Info
+        const maskId = 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunc[r][c] && (r + c) % 2 === 0) mat[r][c] ^= 1;
+          }
+        }
+
+        const fmtData = (0b10 << 3) | maskId; // ECC Level H = 10
+        let fmtRem = fmtData;
+        for (let i = 0; i < 10; i++) fmtRem = (fmtRem << 1) ^ ((fmtRem >>> 9) * 0x537);
+        const fmtBits = ((fmtData << 10) | fmtRem) ^ 0x5412;
+
+        for (let i = 0; i <= 5; i++) mat[8][i] = (fmtBits >>> (14 - i)) & 1;
+        mat[8][7] = (fmtBits >>> 8) & 1;
+        mat[8][8] = (fmtBits >>> 7) & 1;
+        mat[7][8] = (fmtBits >>> 6) & 1;
+        for (let i = 0; i <= 5; i++) mat[5 - i][8] = (fmtBits >>> (5 - i)) & 1;
+
+        for (let i = 0; i <= 7; i++) mat[8][size - 1 - i] = (fmtBits >>> i) & 1;
+        for (let i = 0; i <= 6; i++) mat[size - 7 + i][8] = (fmtBits >>> (14 - i)) & 1;
+
+        return { size, mat };
+      }
+
+      return { encode };
+    })();
+
+    // =========================================================================
+    // Christmas QR Poster Renderer
+    // =========================================================================
+    const poster = document.getElementById('qr-poster');
+    const ctx = poster.getContext('2d');
+    const urlInput = document.getElementById('qr-url');
+    const captionInput = document.getElementById('qr-caption');
+    const passInput = document.getElementById('qr-pass');
+    const themeBtns = document.querySelectorAll('[data-qr-theme]');
+    const downloadBtn = document.getElementById('download-btn');
+
+    const QR_THEMES = {
+      classic: {
+        bgTop: '#0d3b2e',
+        bgBot: '#061a16',
+        border: '#facc15',
+        title: '#fef08a',
+        finderOuter: '#c81e3a',
+        finderInner: '#0f5132',
+        module: '#114b37',
+        badgeBg: '#c81e3a',
+        badgeText: '#fffbeb',
+      },
+      winter: {
+        bgTop: '#0f2942',
+        bgBot: '#050f1d',
+        border: '#93c5fd',
+        title: '#fef08a',
+        finderOuter: '#1d4ed8',
+        finderInner: '#0f2942',
+        module: '#123456',
+        badgeBg: '#1e40af',
+        badgeText: '#eff6ff',
+      },
+      pink: {
+        bgTop: '#361128',
+        bgBot: '#12050f',
+        border: '#f9a8d4',
+        title: '#ffe4f0',
+        finderOuter: '#db2777',
+        finderInner: '#831843',
+        module: '#701a4a',
+        badgeBg: '#db2777',
+        badgeText: '#fff1f5',
+      },
+    };
+    let currentTheme = 'classic';
+
+    // Default URL: live GitHub Pages URL (or current folder's index.html when hosted)
+    const defaultUrl = location.protocol.startsWith('http') && !location.hostname.startsWith('127.') && location.hostname !== 'localhost'
+      ? new URL('index.html', location.href).href
+      : 'https://kietvaan2009.github.io/christmas-gift-noel/';
+    urlInput.value = defaultUrl;
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function drawPoster() {
+      const W = poster.width;
+      const H = poster.height;
+      const th = QR_THEMES[currentTheme];
+
+      // 1. Rich Christmas gradient background
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.32, 40, W * 0.5, H * 0.5, H * 0.72);
+      bg.addColorStop(0, th.bgTop);
+      bg.addColorStop(1, th.bgBot);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Decorative falling snow & twinkling stars
+      ctx.save();
+      for (let i = 0; i < 85; i++) {
+        const sx = ((i * 197.3) % W);
+        const sy = ((i * 131.7) % H);
+        const sr = 1.4 + (i % 4) * 1.1;
+        ctx.globalAlpha = 0.16 + (i % 5) * 0.1;
+        ctx.fillStyle = i % 3 === 0 ? '#fef08a' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Outer Golden Festive Frame
+      ctx.save();
+      roundRect(ctx, 28, 28, W - 56, H - 56, 30);
+      ctx.strokeStyle = th.border;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      roundRect(ctx, 40, 40, W - 80, H - 80, 22);
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Top Holly Leaves & Red Berries Ornament
+      ctx.save();
+      ctx.translate(W * 0.5, 62);
+      ctx.fillStyle = '#228b49';
+      ctx.beginPath();
+      ctx.moveTo(-4, 0);
+      ctx.bezierCurveTo(-24, -18, -56, -16, -70, -2);
+      ctx.bezierCurveTo(-54, 14, -22, 16, -4, 4);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(4, 0);
+      ctx.bezierCurveTo(24, -18, 56, -16, 70, -2);
+      ctx.bezierCurveTo(54, 14, 22, 16, 4, 4);
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(0, -5, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-9, 6, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9, 6, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fecaca';
+      ctx.beginPath(); ctx.arc(-2, -8, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-11, 3, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7, 3, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 5. Title & Subtitle
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = th.title;
+      ctx.shadowColor = 'rgba(253, 224, 71, 0.35)';
+      ctx.shadowBlur = 18;
+      ctx.font = '700 80px "Dancing Script", "Segoe Script", Georgia, cursive';
+      ctx.fillText('Merry Christmas', W * 0.5, 164);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#e2f1f8';
+      ctx.font = '600 28px "Quicksand", system-ui, sans-serif';
+      ctx.fillText(captionInput.value.trim() || 'Quét mã để mở quà Giáng Sinh nhé!', W * 0.5, 220);
+      ctx.restore();
+
+      // 6. Snow-White QR Card Box
+      const boxSize = 620;
+      const boxX = (W - boxSize) / 2;
+      const boxY = 264;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      roundRect(ctx, boxX, boxY, boxSize, boxSize, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
+
+      // 7. Encode & Draw High-Contrast Christmas QR Matrix
+      const urlVal = urlInput.value.trim() || defaultUrl;
+      const { size, mat } = QREncoder.encode(urlVal);
+      const quiet = 38;
+      const qrArea = boxSize - quiet * 2;
+      const cell = qrArea / size;
+      const qrX = boxX + quiet;
+      const qrY = boxY + quiet;
+
+      const inFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+      // Center logo safe zone (smaller than 14% area -> 100% scannable with ECC-H)
+      const centerMin = Math.floor(size * 0.39);
+      const centerMax = Math.ceil(size * 0.61);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!mat[r][c] || inFinder(r, c)) continue;
+          if (r >= centerMin && r <= centerMax && c >= centerMin && c <= centerMax) continue;
+          const x = qrX + c * cell;
+          const y = qrY + r * cell;
+          ctx.fillStyle = th.module;
+          roundRect(ctx, x + cell * 0.06, y + cell * 0.06, cell * 0.88, cell * 0.88, cell * 0.28);
+          ctx.fill();
+        }
+      }
+
+      // Draw Styled Christmas Finder Patterns (Crimson Red outer + Deep Green inner)
+      const drawStyledFinder = (r0, c0) => {
+        const fx = qrX + c0 * cell;
+        const fy = qrY + r0 * cell;
+        const fSize = 7 * cell;
+
+        ctx.fillStyle = th.finderOuter;
+        roundRect(ctx, fx, fy, fSize, fSize, cell * 1.45);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, fx + cell, fy + cell, 5 * cell, 5 * cell, cell * 0.9);
+        ctx.fill();
+
+        ctx.fillStyle = th.finderInner;
+        roundRect(ctx, fx + 2 * cell, fy + 2 * cell, 3 * cell, 3 * cell, cell * 0.65);
+        ctx.fill();
+      };
+      drawStyledFinder(0, 0);
+      drawStyledFinder(0, size - 7);
+      drawStyledFinder(size - 7, 0);
+
+      // 8. Center Christmas Tree Emblem inside QR
+      const cx = boxX + boxSize * 0.5;
+      const cy = boxY + boxSize * 0.5;
+      const badgeR = 54;
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, badgeR + 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = th.bgTop;
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cute layered mini Christmas tree inside center badge
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(cx - 5, cy + 20, 10, 12);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.moveTo(cx, cy - 26); ctx.lineTo(cx - 18, cy - 4); ctx.lineTo(cx + 18, cy - 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.moveTo(cx, cy - 14); ctx.lineTo(cx - 24, cy + 10); ctx.lineTo(cx + 24, cy + 10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.moveTo(cx, cy - 2); ctx.lineTo(cx - 28, cy + 22); ctx.lineTo(cx + 28, cy + 22); ctx.closePath(); ctx.fill();
+      // Gold star on mini tree
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? 10 : 4.5;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = cx + Math.cos(a) * rad;
+        const py = cy - 29 + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      // Tiny red & gold baubles
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cx - 8, cy + 6, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(cx + 9, cy + 14, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(cx + 5, cy - 5, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 9. Bottom Passcode Pill & Snowy Footer
+      const passVal = passInput.value.trim();
+      if (passVal) {
+        const pillW = 290;
+        const pillH = 56;
+        const pillX = (W - pillW) / 2;
+        const pillY = boxY + boxSize + 44;
+        ctx.save();
+        roundRect(ctx, pillX, pillY, pillW, pillH, 28);
+        ctx.fillStyle = th.badgeBg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = th.badgeText;
+        ctx.textAlign = 'center';
+        ctx.font = '700 28px "Quicksand", system-ui, sans-serif';
+        ctx.fillText(`❄  ${passVal}  ❄`, W * 0.5, pillY + 38);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(226, 241, 248, 0.65)';
+      ctx.font = '600 22px "Quicksand", system-ui, sans-serif';
+      ctx.fillText('✨ Chúc bạn một mùa Giáng Sinh an lành ✨', W * 0.5, H - 72);
+      ctx.restore();
+    }
+
+    urlInput.addEventListener('input', drawPoster);
+    captionInput.addEventListener('input', drawPoster);
+    passInput.addEventListener('input', drawPoster);
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTheme = btn.dataset.qrTheme;
+        themeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        drawPoster();
+      });
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'merry-christmas-qr.png';
+      a.href = poster.toDataURL('image/png');
+      a.click();
+    });
+
+    // Redraw once fonts finish loading
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(drawPoster);
+    }
+    drawPoster();
+  </script>
+</body>
+</html>
