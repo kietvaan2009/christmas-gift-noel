@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Merry Christmas — Chọn Cây Thông Giáng Sinh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600;1,700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;1,400;1,500&family=Quicksand:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="tree1">
+  <canvas id="gl-scene"></canvas>
+  <canvas id="scene"></canvas>
+
+  <!-- Initial Passcode Lock Screen -->
+  <div id="passcode-overlay" class="passcode-overlay" role="dialog" aria-modal="true" aria-labelledby="pass-heading">
+    <div id="passcode-card" class="passcode-card">
+      <!-- Wavy White Snow Cap + Holly Leaves & Berries at Top -->
+      <svg class="pass-snow-cap" viewBox="0 0 600 42" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0,34 C12,10 38,8 78,10 C128,12 152,6 202,9 C244,12 272,15 300,15 C328,15 356,12 398,9 C448,6 472,12 522,10 C562,8 588,10 600,34 L600,26 C575,20 548,26 510,23 C462,20 422,26 376,22 C338,19 318,22 300,22 C282,22 262,19 224,22 C178,26 138,20 90,23 C52,26 25,20 0,26 Z"
+          fill="#f8fbff"
+        />
+      </svg>
+      <svg class="pass-holly" viewBox="0 0 84 36" aria-hidden="true">
+        <!-- Left holly leaf -->
+        <path d="M40,16 C31,7 16,6 6,12 C11,17 11,22 9,27 C20,27 32,24 40,18 Z" fill="#238646" stroke="#165a2e" stroke-width="1" />
+        <path d="M38,17 Q24,15 11,14" stroke="#48bb78" stroke-width="1" fill="none" opacity="0.65" />
+        <!-- Right holly leaf -->
+        <path d="M44,16 C53,7 68,6 78,12 C73,17 73,22 75,27 C64,27 52,24 44,18 Z" fill="#238646" stroke="#165a2e" stroke-width="1" />
+        <path d="M46,17 Q60,15 73,14" stroke="#48bb78" stroke-width="1" fill="none" opacity="0.65" />
+        <!-- 3 Red Holly Berries -->
+        <circle cx="42" cy="13" r="4.3" fill="#e53e3e" />
+        <circle cx="38.2" cy="18.2" r="4.1" fill="#c53030" />
+        <circle cx="45.8" cy="18.2" r="4.1" fill="#dc2626" />
+        <!-- Specular dots on berries -->
+        <circle cx="41" cy="11.6" r="1.2" fill="#fed7d7" opacity="0.85" />
+        <circle cx="37.2" cy="16.8" r="1.1" fill="#fed7d7" opacity="0.8" />
+        <circle cx="44.8" cy="16.8" r="1.1" fill="#fed7d7" opacity="0.8" />
+      </svg>
+
+      <div class="pass-grid-layout">
+        <!-- Left Rounded Photo -->
+        <div class="pass-photo-wrap">
+          <img src="images/lock-photo.jpg" alt="Kỷ niệm" />
+        </div>
+
+        <!-- Right Keypad Panel -->
+        <div class="pass-panel">
+          <h2 id="pass-heading" class="pass-heading">Nhập pass nha</h2>
+
+          <div id="pass-dots" class="pass-dots" aria-label="4 ký tự mật khẩu">
+            <span class="pass-flake">❄</span>
+            <span class="pass-flake">❄</span>
+            <span class="pass-flake">❄</span>
+            <span class="pass-flake">❄</span>
+          </div>
+
+          <div class="pass-keypad">
+            <button type="button" class="pass-key" data-digit="1">1</button>
+            <button type="button" class="pass-key" data-digit="2">2</button>
+            <button type="button" class="pass-key" data-digit="3">3</button>
+            <button type="button" class="pass-key" data-digit="4">4</button>
+            <button type="button" class="pass-key" data-digit="5">5</button>
+            <button type="button" class="pass-key" data-digit="6">6</button>
+            <button type="button" class="pass-key" data-digit="7">7</button>
+            <button type="button" class="pass-key" data-digit="8">8</button>
+            <button type="button" class="pass-key" data-digit="9">9</button>
+            <span class="pass-key-empty" aria-hidden="true"></span>
+            <button type="button" class="pass-key" data-digit="0">0</button>
+            <button type="button" class="pass-key pass-key-del" id="pass-del-btn" aria-label="Xóa">&times;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personalization Setup Overlay (after Passcode, before Trees) -->
+  <div id="setup-overlay" class="setup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setup-heading">
+    <div class="setup-card">
+      <h2 id="setup-heading" class="setup-title">Gói Quà Giáng Sinh</h2>
+      <p class="setup-subtitle">Điền tên người nhận và tải lên tối đa 5 tấm ảnh cho Cây 1 nhé ✨</p>
+
+      <div class="setup-field">
+        <label for="setup-name-input" class="setup-label">Tên người nhận</label>
+        <input
+          id="setup-name-input"
+          type="text"
+          class="setup-input"
+          placeholder="Nhập tên (VD: NK)..."
+          value="nk"
+          maxlength="32"
+        />
+      </div>
+
+      <div class="setup-field">
+        <div class="setup-label-row">
+          <span class="setup-label">Ảnh kỷ niệm cho Cây 1 (tối đa 5 tấm)</span>
+          <span id="setup-photo-count" class="setup-count">0 / 5 ảnh</span>
+        </div>
+
+        <input id="setup-photo-input" type="file" accept="image/*" multiple class="hidden" />
+
+        <div id="setup-slots" class="setup-slots">
+          <div class="photo-slot" data-slot="0"><span class="slot-plus">+</span></div>
+          <div class="photo-slot" data-slot="1"><span class="slot-plus">+</span></div>
+          <div class="photo-slot" data-slot="2"><span class="slot-plus">+</span></div>
+          <div class="photo-slot" data-slot="3"><span class="slot-plus">+</span></div>
+          <div class="photo-slot" data-slot="4"><span class="slot-plus">+</span></div>
+        </div>
+
+        <button type="button" id="setup-upload-btn" class="setup-upload-btn">
+          📷 Chọn ảnh từ máy (tối đa 5 tấm)
+        </button>
+      </div>
+
+      <div class="setup-actions">
+        <button type="button" id="setup-start-tree1" class="setup-btn-primary">
+          Bắt đầu khám phá 🎄✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initial 2-Tree Chooser Overlay -->
+  <div id="chooser-overlay" class="chooser-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="chooser-heading">
+    <div class="chooser-box">
+      <h1 id="chooser-heading" class="chooser-title">Merry Christmas</h1>
+      <p class="chooser-subtitle">Chọn một cây thông Noel bạn muốn xem ✨</p>
+
+      <div class="chooser-grid">
+        <!-- Option 1: Emerald Stardust & Snow Hill Tree -->
+        <button type="button" class="tree-choice-card choice-emerald" data-pick="tree1">
+          <div class="choice-preview">
+            <svg viewBox="0 0 180 150" aria-hidden="true">
+              <defs>
+                <radialGradient id="p1Bg" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#134247" />
+                  <stop offset="100%" stop-color="#050e18" />
+                </radialGradient>
+              </defs>
+              <rect width="180" height="150" rx="10" fill="url(#p1Bg)" />
+              <!-- Mini stars -->
+              <circle cx="28" cy="26" r="1" fill="#e2f1f8" opacity="0.8" />
+              <circle cx="148" cy="30" r="1.2" fill="#e2f1f8" opacity="0.8" />
+              <circle cx="42" cy="74" r="0.9" fill="#e2f1f8" opacity="0.6" />
+              <circle cx="140" cy="82" r="1" fill="#e2f1f8" opacity="0.7" />
+              <!-- Trunk & foliage -->
+              <rect x="87" y="114" width="6" height="14" fill="#8d623f" />
+              <polygon points="90,26 52,115 128,115" fill="#2dd4bf" opacity="0.24" />
+              <polygon points="90,26 56,115 124,115" fill="none" stroke="#5eead4" stroke-width="1.2" stroke-dasharray="1.5 3" />
+              <!-- Golden spiral -->
+              <path d="M56,112 Q90,105 122,98 Q90,90 64,83 Q90,74 112,67 Q90,58 74,50 Q90,40 98,34" fill="none" stroke="#fde047" stroke-width="1.6" stroke-linecap="round" />
+              <!-- Top star -->
+              <polygon points="90,16 92.4,22 99,22.5 94,26.8 95.5,33 90,29.5 84.5,33 86,26.8 81,22.5 87.6,22" fill="#fef08a" />
+              <!-- Snow hill -->
+              <path d="M0,132 Q55,120 95,125 Q138,132 180,124 L180,150 L0,150 Z" fill="#e6eff8" />
+            </svg>
+          </div>
+          <div class="choice-name">Cây Thông Đêm Tuyết</div>
+          <div class="choice-desc">Đồi tuyết, đàn bướm sáng, thiệp chúc &amp; ảnh kỷ niệm 3D</div>
+          <span class="choice-cta">Xem Cây 1 ✨</span>
+        </button>
+
+        <!-- Option 2: Pink Stardust Code Tree (noel.js) -->
+        <button type="button" class="tree-choice-card choice-pink" data-pick="tree2">
+          <div class="choice-preview">
+            <svg viewBox="0 0 180 150" aria-hidden="true">
+              <defs>
+                <radialGradient id="p2Bg" cx="50%" cy="58%" r="58%">
+                  <stop offset="0%" stop-color="#2a0d20" />
+                  <stop offset="100%" stop-color="#050307" />
+                </radialGradient>
+              </defs>
+              <rect width="180" height="150" rx="10" fill="url(#p2Bg)" />
+              <!-- Mini code lines -->
+              <line x1="14" y1="22" x2="44" y2="22" stroke="#f9a8d4" stroke-width="1.5" opacity="0.65" />
+              <line x1="14" y1="29" x2="54" y2="29" stroke="#cbd5e1" stroke-width="1.2" opacity="0.4" />
+              <line x1="14" y1="35" x2="48" y2="35" stroke="#cbd5e1" stroke-width="1.2" opacity="0.4" />
+              <line x1="14" y1="41" x2="52" y2="41" stroke="#f472b6" stroke-width="1.2" opacity="0.5" />
+              <!-- Ground vortex rings -->
+              <ellipse cx="94" cy="128" rx="52" ry="8" fill="none" stroke="#f472b6" stroke-width="1" stroke-dasharray="2 3" opacity="0.55" />
+              <ellipse cx="94" cy="128" rx="34" ry="5" fill="none" stroke="#fbcfe8" stroke-width="1" opacity="0.65" />
+              <!-- Tiered pink pine -->
+              <polygon points="94,32 76,58 112,58" fill="#f9a8d4" opacity="0.45" />
+              <polygon points="94,48 67,82 121,82" fill="#f472b6" opacity="0.42" />
+              <polygon points="94,66 56,106 132,106" fill="#ec4899" opacity="0.38" />
+              <polygon points="94,84 48,124 140,124" fill="#fbcfe8" opacity="0.42" />
+              <!-- Pink glowing ribbon -->
+              <path d="M54,121 Q94,113 132,104 Q94,93 66,85 Q94,74 118,66 Q94,55 78,46" fill="none" stroke="#fff0f6" stroke-width="2" stroke-linecap="round" />
+              <!-- Heart topper -->
+              <path d="M94,28 C94,28 85,21 85,16 C85,13 88,11 91,13 C92.6,14 94,16 94,16 C94,16 95.4,14 97,13 C100,11 103,13 103,16 C103,21 94,28 94,28 Z" fill="#ff8fab" stroke="#fff0f6" stroke-width="1" />
+              <!-- Tiny gift at base -->
+              <rect x="89" y="124" width="10" height="8" rx="1" fill="#fff1f2" stroke="#f472b6" stroke-width="0.8" />
+            </svg>
+          </div>
+          <div class="choice-name">Cây Thông Bụi Sao Hồng</div>
+          <div class="choice-desc">Hộp quà mở xoáy ngân hà, code <code>noel.js</code> &amp; trái tim 3D</div>
+          <span class="choice-cta">Xem Cây 2 🌸</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TREE 1 OVERLAYS ================= -->
+  <div id="galaxy-layer" class="galaxy-layer hidden"></div>
+
+  <!-- Gift 2 Invitation Popup (appears after enjoying Tree 1's 3D photos) -->
+  <div id="gift2-prompt" class="gift2-prompt hidden" role="dialog" aria-live="polite">
+    <div class="gift2-icon">🎁</div>
+    <div class="gift2-text">Còn 1 phần quà nữa, bạn có muốn nhận không?</div>
+    <div class="gift2-actions">
+      <button type="button" id="gift2-accept-btn" class="gift2-btn-yes">Có, nhận ngay! 🌸</button>
+      <button type="button" id="gift2-later-btn" class="gift2-btn-later">Xem thêm chút</button>
+    </div>
+  </div>
+
+  <button type="button" id="next-tree2-btn" class="next-tree2-btn hidden">
+    🎁 Nhận phần quà thứ 2 →
+  </button>
+
+  <svg id="snow-hill" class="snow-hill" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#eff5fb" />
+        <stop offset="55%" stop-color="#d5e1ee" />
+        <stop offset="100%" stop-color="#b4c5d8" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M0,74 C150,115 380,18 600,24 C810,30 960,114 1140,86 C1280,64 1375,32 1440,30 L1440,160 L0,160 Z"
+      fill="url(#snowGrad)"
+    />
+  </svg>
+
+  <button id="envelope-btn" class="envelope-btn disabled hidden" aria-label="Mở thư Giáng Sinh" title="Mở thư Giáng Sinh">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <polyline points="3 7 12 13 21 7" />
+    </svg>
+  </button>
+
+  <div id="card-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="card-title">
+    <div class="modal-backdrop" id="card-backdrop"></div>
+    <div class="greeting-card">
+      <div class="card-inner-border" aria-hidden="true"></div>
+
+      <svg class="card-decor-tl" viewBox="0 0 90 70" aria-hidden="true">
+        <path d="M2,8 Q34,14 68,4" stroke="#2f855a" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <path d="M8,9 L16,18 M18,10 L26,18 M28,10 L37,17 M40,9 L48,15 M52,7 L59,13" stroke="#38a169" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M12,8 L19,2 M24,9 L32,3 M36,9 L45,3 M48,7 L56,2" stroke="#48bb78" stroke-width="1.5" stroke-linecap="round" />
+        <line x1="20" y1="11" x2="20" y2="33" stroke="#cbd5e1" stroke-width="0.9" />
+        <line x1="38" y1="10" x2="38" y2="24" stroke="#cbd5e1" stroke-width="0.9" />
+        <circle cx="20" cy="39" r="6.2" fill="#e53e3e" />
+        <circle cx="18" cy="37" r="1.8" fill="#feb2b2" opacity="0.7" />
+        <circle cx="38" cy="28.5" r="4.6" fill="#ecc94b" />
+        <circle cx="36.6" cy="27" r="1.3" fill="#fefcbf" opacity="0.8" />
+        <circle cx="27" cy="10" r="1.8" fill="#f56565" />
+        <circle cx="50" cy="8" r="1.6" fill="#f56565" />
+      </svg>
+
+      <svg class="card-decor-tr" viewBox="0 0 70 50" aria-hidden="true">
+        <g transform="translate(26, 20)" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+          <line x1="-9" y1="0" x2="9" y2="0" />
+          <line x1="0" y1="-9" x2="0" y2="9" />
+          <line x1="-6.5" y1="-6.5" x2="6.5" y2="6.5" />
+          <line x1="-6.5" y1="6.5" x2="6.5" y2="-6.5" />
+        </g>
+        <polygon points="46,28 47.5,31.5 51,32 48.3,34.3 49,38 46,36 43,38 43.7,34.3 41,32 44.5,31.5" fill="#fbd38d" />
+        <circle cx="14" cy="34" r="1.3" fill="#fbd38d" opacity="0.8" />
+      </svg>
+
+      <button id="close-card-btn" class="close-btn" aria-label="Đóng thư">&times;</button>
+
+      <h1 id="card-title" class="card-heading">Merry Christmas</h1>
+
+      <div class="card-body">
+        <p>
+          Ngoài kia gió đông đã khẽ về, ánh đèn Giáng sinh cũng bắt đầu thắp sáng khắp phố phường.
+          Gửi cậu bức thư nhỏ này cùng thật nhiều hơi ấm giữa mùa đông se lạnh.
+        </p>
+        <p>
+          Chúc cậu một mùa Giáng sinh thật bình an, luôn giữ được nụ cười rạng rỡ trên môi
+          và có những khoảnh khắc thật trọn vẹn bên gia đình, người thương.
+        </p>
+        <p>
+          Mong rằng dưới ánh sao đêm Noel, mọi điều dịu dàng nhất và những ước mơ cậu ấp ủ
+          sẽ nhẹ nhàng trở thành hiện thực. Giáng sinh an lành nhé! <span class="inline-icons">❄️ ✨</span>
+        </p>
+      </div>
+
+      <div class="card-signature">With love, ♡</div>
+
+      <div class="card-footer">
+        <div class="footer-left">
+          <button id="open-gift-btn" class="gift-btn">Mở quà 🎁</button>
+          <svg class="card-decor-bl" viewBox="0 0 100 44" aria-hidden="true">
+            <path d="M4,40 Q48,37 92,41" stroke="#cbd5e1" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.7" />
+            <rect x="12" y="18" width="26" height="21" rx="2" fill="#c53030" stroke="#fbd38d" stroke-width="0.9" />
+            <rect x="10" y="14" width="30" height="5" rx="1.5" fill="#e53e3e" stroke="#fbd38d" stroke-width="0.9" />
+            <rect x="23" y="14" width="4" height="25" fill="#fbd38d" opacity="0.9" />
+            <path d="M25,14 C19,7 14,12 23,14 C32,12 29,7 25,14" stroke="#fbd38d" stroke-width="1.4" fill="none" />
+            <path d="M51,39 L51,14 C51,7 61,7 61,14" stroke="#f8fafc" stroke-width="4.2" fill="none" stroke-linecap="round" />
+            <path d="M51,39 L51,14 C51,7 61,7 61,14" stroke="#e53e3e" stroke-width="4.2" stroke-dasharray="4 4" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <svg class="card-decor-br" viewBox="0 0 80 96" aria-hidden="true">
+          <circle cx="12" cy="36" r="1" fill="#e2e8f0" opacity="0.7" />
+          <circle cx="8" cy="62" r="1.2" fill="#e2e8f0" opacity="0.7" />
+          <circle cx="68" cy="48" r="1" fill="#e2e8f0" opacity="0.7" />
+          <rect x="36" y="76" width="8" height="12" fill="#744210" />
+          <polygon points="40,14 22,40 58,40" fill="#2f855a" stroke="#68d391" stroke-width="0.8" />
+          <polygon points="40,30 17,58 63,58" fill="#276749" stroke="#68d391" stroke-width="0.8" />
+          <polygon points="40,46 12,77 68,77" fill="#22543d" stroke="#68d391" stroke-width="0.8" />
+          <path d="M27,36 Q40,41 53,35" stroke="#fefcbf" stroke-width="1" fill="none" opacity="0.8" />
+          <path d="M21,53 Q40,60 58,52" stroke="#fefcbf" stroke-width="1" fill="none" opacity="0.8" />
+          <path d="M16,71 Q40,78 63,69" stroke="#fefcbf" stroke-width="1" fill="none" opacity="0.8" />
+          <circle cx="35" cy="31" r="1.8" fill="#f56565" />
+          <circle cx="46" cy="47" r="2" fill="#ecc94b" />
+          <circle cx="30" cy="63" r="2" fill="#f56565" />
+          <circle cx="51" cy="66" r="1.8" fill="#63b3ed" />
+          <polygon points="40,5 42.2,10 47.5,10.5 43.5,14 44.8,19 40,16.2 35.2,19 36.5,14 32.5,10.5 37.8,10" fill="#fbd38d" />
+          <rect x="21" y="79" width="11" height="10" rx="1" fill="#e53e3e" />
+          <line x1="26.5" y1="79" x2="26.5" y2="89" stroke="#fbd38d" stroke-width="1.5" />
+          <line x1="21" y1="84" x2="32" y2="84" stroke="#fbd38d" stroke-width="1.5" />
+          <rect x="49" y="80" width="11" height="9" rx="1" fill="#ecc94b" />
+          <line x1="54.5" y1="80" x2="54.5" y2="89" stroke="#c53030" stroke-width="1.4" />
+          <line x1="49" y1="84.5" x2="60" y2="84.5" stroke="#c53030" stroke-width="1.4" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="zoom-modal" class="zoom-modal hidden" role="dialog" aria-modal="true">
+    <img id="zoom-img" class="zoom-img" src="" alt="Kỷ niệm Giáng Sinh" />
+  </div>
+
+  <!-- ================= TREE 2 OVERLAYS (noel.js) ================= -->
+  <aside id="noel-code-panel" class="noel-code-panel hidden" aria-hidden="true">
+    <div class="code-header">
+      <span class="code-star">✦</span>
+      <span class="code-filename">noel.js</span>
+    </div>
+    <div id="code-lines" class="code-lines"></div>
+  </aside>
+
+  <div id="pink-greeting" class="pink-greeting hidden">
+    <div id="pg-title" class="pg-title">Merry Christmas</div>
+    <div id="pg-divider" class="pg-divider">
+      <span class="pg-line"></span>
+      <span class="pg-diamond">✦</span>
+      <span class="pg-line"></span>
+    </div>
+    <div id="pg-to" class="pg-to" title="Bấm để đổi tên người nhận">
+      To: <span id="pg-recipient">Quynh Anh</span>
+    </div>
+  </div>
+
+  <!-- Clickable Hotspot over the Base Gift Box in Tree 2 -->
+  <button
+    type="button"
+    id="tree2-gift-hotspot"
+    class="tree2-gift-hotspot hidden"
+    aria-label="Mở hộp quà dưới gốc cây thông"
+    title="Bấm vào hộp quà"
+  >
+    <span class="t2-gift-ring"></span>
+    <span class="t2-gift-hint">✨ Bấm vào hộp quà</span>
+  </button>
+
+  <!-- Gift Picker Modal when Clicking Tree 2's Gift Box -->
+  <div id="secret-gift-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="secret-gift-title">
+    <div class="modal-backdrop" id="secret-gift-backdrop"></div>
+    <div class="secret-gift-card">
+      <button type="button" id="close-secret-gift-btn" class="close-btn" aria-label="Đóng">&times;</button>
+
+      <!-- Step A: Gift List View -->
+      <div id="gift-list-view">
+        <div class="secret-gift-badge">🎁 Quà Giáng Sinh Dành Riêng Cho <span id="gift-modal-name">Quynh Anh</span></div>
+        <h2 id="secret-gift-title" class="secret-gift-title">Chọn món quà cậu thích nhé</h2>
+        <p class="secret-gift-sub">Mỗi món quà đều đi kèm một lời nhắn nhỏ từ mình ✨</p>
+        <div id="gift-options-grid" class="gift-options-grid"></div>
+      </div>
+
+      <!-- Step B: Selected Gift + Sweet Message View -->
+      <div id="gift-result-view" class="hidden">
+        <div id="gift-res-icon" class="gift-res-icon">🧸</div>
+        <div class="gift-res-label">Món quà cậu đã chọn</div>
+        <h3 id="gift-res-name" class="gift-res-name">Gấu bông ấm áp</h3>
+        <div class="gift-res-divider"><span>✦</span></div>
+        <p id="gift-res-message" class="gift-res-message"></p>
+        <p class="gift-res-note">📸 Chụp màn hình gửi lại cho mình để nhận quà nha!</p>
+        <div class="gift-res-actions">
+          <button type="button" id="gift-back-btn" class="gift-btn-outline">← Chọn lại món khác</button>
+          <button type="button" id="gift-done-btn" class="gift-btn-pink">Nhận quà ♥</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Tracks for Tree 1 & Tree 2 (lossless lightweight m4a) -->
+  <audio id="bgm" src="assets/bgm1.m4a" loop preload="auto"></audio>
+  <audio id="bgm2" src="assets/bgm2.m4a" preload="auto"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
